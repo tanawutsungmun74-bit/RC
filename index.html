@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RC Design Project 2/2569</title>
+<meta name="claude:search" content="เว็บแอปสำหรับนักศึกษาวิชาออกแบบคอนกรีตเสริมเหล็ก กรอกเลข 3 ตัวท้ายของรหัสนักศึกษาแล้วระบบสร้างอาคารสำนักงาน 3 ชั้นของตัวเอง แสดงรูปสามมิติหมุนได้ ผังสถาปัตยกรรม รูปด้าน และผังโครงสร้างคาน เสา ผนัง และระบบพื้น ใช้เป็นจุดเริ่มต้นของโปรเจกต์ออกแบบ">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Noto+Sans+Thai:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d0e18);--ink:light-dark(#14110f,#ecebf3);--mut:light-dark(#5b5f6b,#a3a6b6);--acc:#1d2bd8;--acc2:light-dark(#1d2bd8,#8d95ff);--line:light-dark(#dcdee5,#2a2c3d);--soft:light-dark(#f3f4f8,#161827)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Leelawadee UI",Leelawadee,"Noto Sans Thai",Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.15;margin:0;font-weight:600}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+button,input{font:inherit}
+button{min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc2);outline-offset:2px}
+.sheet{background:#fff;color:#14110f;border:1px solid var(--line);border-radius:10px;padding:10px}
+.sheet svg{display:block;width:100%;height:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--acc);color:#fff}
+header .wrap{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:flex-end;justify-content:space-between;padding-top:22px;padding-bottom:22px}
+header h1{font-size:clamp(30px,5vw,48px);font-family:Inter,"Noto Sans Thai",sans-serif;letter-spacing:-.01em}
+header p{margin:4px 0 0;opacity:.9;font-size:15px}
+form.id{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}
+form.id label{display:block;font-size:14px;margin-bottom:4px;opacity:.9}
+form.id input{width:120px;height:48px;font-size:24px;letter-spacing:8px;text-align:center;border-radius:8px;border:0;font-family:Inter,monospace;color:#14110f;background:#fff}
+form.id button{background:#fff;color:var(--acc);border:0;font-weight:600;height:48px}
+#err{color:#ffd9d9;font-size:14px;min-height:20px;flex-basis:100%;margin:0}
+</style>
+<header>
+ <div class="wrap">
+  <div>
+   <h1>RC DESIGN PROJECT</h1>
+   <p>010813202 / 010813210 การออกแบบคอนกรีตเสริมเหล็ก · ภาคการศึกษาที่ 2 ปีการศึกษา 2569 · ภาควิชาวิศวกรรมโยธา มจพ.</p>
+  </div>
+  <form class="id" id="f">
+   <div><label for="xyz">เลข 3 ตัวท้ายของรหัส (X Y Z)</label><input id="xyz" maxlength="3" inputmode="numeric" autocomplete="off" value="073" aria-describedby="err"></div>
+   <button type="submit">สร้างอาคาร</button>
+   <p id="err" role="alert"></p>
+  </form>
+ </div>
+</header>
+
+<style>
+.top{display:grid;grid-template-columns:minmax(0,2.2fr) minmax(0,1fr);gap:20px;padding:20px 0}
+@media(max-width:860px){.top{grid-template-columns:minmax(0,1fr)}}
+#v3{position:relative;height:min(58vh,560px);min-height:340px;border-radius:12px;overflow:hidden;background:#dfe7ef}
+#v3 canvas{display:block;width:100%;height:100%}
+.mode{position:absolute;left:12px;top:12px;display:flex;gap:6px;flex-wrap:wrap}
+.mode button{background:rgba(255,255,255,.92);color:#14110f;border-color:transparent}
+.mode button.on{background:var(--acc);color:#fff}
+.hint{position:absolute;right:12px;bottom:10px;font-size:13px;color:#14110f;background:rgba(255,255,255,.8);padding:2px 8px;border-radius:6px}
+#v3msg{position:absolute;inset:0;display:grid;place-items:center;color:#14110f;font-size:15px}
+.figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-content:start}
+.fig{background:var(--soft);border-radius:10px;padding:12px 14px}
+.fig .k{font-size:13px;color:var(--mut)}
+.fig .v{font-size:28px;font-weight:600;font-family:Inter,"Noto Sans Thai",sans-serif;line-height:1.2}
+.fig .f{font-size:13px;color:var(--mut)}
+.fig.wide{grid-column:1/-1}
+.note{font-size:14px;color:var(--mut);margin:4px 0 0;grid-column:1/-1}
+</style>
+<main class="wrap">
+<section class="top" aria-label="อาคารของคุณ">
+ <div id="v3">
+  <div id="v3msg">กำลังโหลดรูปสามมิติ…</div>
+  <div class="mode" role="group" aria-label="รูปแบบการแสดง">
+   <button type="button" id="mReal" class="on">อาคารสำเร็จ</button>
+   <button type="button" id="mStr">โครงสร้าง</button>
+  </div>
+  <div class="hint">ลากเพื่อหมุน · เลื่อนเพื่อซูม</div>
+ </div>
+ <div class="figs">
+  <div class="fig"><div class="k">ช่วงเสาแนว X (Lx)</div><div class="v" id="oLx">–</div><div class="f">4 + X/5</div></div>
+  <div class="fig"><div class="k">ช่วงเสาแนว Y (Ly)</div><div class="v" id="oLy">–</div><div class="f">5 + Y/5</div></div>
+  <div class="fig"><div class="k">ความสูงชั้น (H)</div><div class="v" id="oH">–</div><div class="f">3 + Z/5</div></div>
+  <div class="fig"><div class="k">ทางเดิน (กริด B–B')</div><div class="v">1.80 m</div><div class="f">เท่ากันทุกคน</div></div>
+  <div class="fig wide"><div class="k">ขนาดอาคาร กว้าง × ลึก × สูงถึงพื้นดาดฟ้า</div><div class="v" id="oT" style="font-size:22px">–</div></div>
+  <p class="note">หน่วยเป็นเมตร ระยะทั้งหมดวัดจากศูนย์กลางเสาถึงศูนย์กลางเสา ขนาดเสา คาน และผนังในรูปเป็นค่าสมมติเพื่อแสดงผลเท่านั้น นักศึกษาต้องออกแบบหน้าตัดเอง</p>
+ </div>
+</section>
+
+<style>
+section.dw{padding:28px 0 8px;border-top:1px solid var(--line)}
+section.dw h2{font-size:clamp(24px,3.4vw,34px)}
+section.dw>p{color:var(--mut);max-width:70ch;margin:6px 0 16px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+@media(max-width:760px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.cap{font-size:15px;font-weight:600;margin:0 0 6px}
+</style>
+<section class="dw" id="arch">
+ <h2>แบบสถาปัตยกรรม</h2>
+ <p>ฟังก์ชันการใช้งาน แนวผนัง ประตู หน้าต่าง และตำแหน่งเสาตามกริด ชั้น 2 และชั้น 3 ใช้ผังเดียวกัน ด้านหน้าอาคารอยู่ที่กริด A</p>
+ <div class="grid2">
+  <div class="sheet"><p class="cap">ผังพื้นชั้น 1</p><div id="a1"></div></div>
+  <div class="sheet"><p class="cap">ผังพื้นชั้น 2 และชั้น 3</p><div id="a2"></div></div>
+  <div class="sheet"><p class="cap">ผังดาดฟ้า</p><div id="a3"></div></div>
+  <div class="sheet"><p class="cap">รูปด้านหน้า (ด้านกริด A)</p><div id="a4"></div></div>
+ </div>
+</section>
+
+<section class="dw" id="struct">
+ <h2>แบบโครงสร้างเบื้องต้น</h2>
+ <p>ตำแหน่งเสา คาน คานซอย ผนังที่วางบนคาน และระบบพื้นแต่ละโซน การจำแนกพื้นทางเดียวหรือสองทางเป็นงานของนักศึกษา แบบนี้จึงระบุไว้เพียงว่าเป็นพื้นหล่อในที่หรือแผ่นพื้นสำเร็จรูป</p>
+ <div class="grid2">
+  <div class="sheet"><p class="cap">ผังคานคอดินและพื้นชั้น 1 (±0.00)</p><div id="s1"></div></div>
+  <div class="sheet"><p class="cap">ผังคานและพื้นชั้น 2 และชั้น 3</p><div id="s2"></div></div>
+  <div class="sheet"><p class="cap">ผังคานและพื้นดาดฟ้า</p><div id="s3"></div></div>
+  <div class="sheet"><p class="cap">สัญลักษณ์และระบบพื้น</p><div id="lg"></div></div>
+ </div>
+</section>
+
+<style>
+.tbl{width:100%;border-collapse:collapse;font-size:15px}
+.tbl th,.tbl td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+.tbl th{font-weight:600;background:var(--soft)}
+footer{padding:28px 0 40px;color:var(--mut);font-size:14px;border-top:1px solid var(--line);margin-top:28px}
+</style>
+<section class="dw" id="zones">
+ <h2>ระบบพื้นแต่ละโซน</h2>
+ <p>ขนาดแผงพื้นคำนวณจากรหัสของคุณ ใช้ตารางนี้เป็นจุดเริ่มต้นในการหาค่า m = S/L และรูปแบบการถ่ายแรงลงคาน</p>
+ <div class="scroll"><table class="tbl stack" id="zt"><thead><tr><th>เครื่องหมาย</th><th>ชั้น</th><th>ตำแหน่ง</th><th>ระบบพื้น</th><th>ขนาดแผง (m)</th><th>การใช้งาน</th></tr></thead><tbody></tbody></table></div>
+</section>
+</main>
+<footer><div class="wrap">ผู้สอน ผศ.ดร.พชร เครือวิทย์ · ภาควิชาวิศวกรรมโยธา คณะวิศวกรรมศาสตร์ มหาวิทยาลัยเทคโนโลยีพระจอมเกล้าพระนครเหนือ · ข้อกำหนดการออกแบบ วัสดุ และน้ำหนักบรรทุก ดูในเอกสารคำสั่งโปรเจกต์</div></footer>
+
+<script>
+/* ---------- geometry shared by drawings and 3D ---------- */
+const W_CORR=1.8;
+function geo(X,Y,Z){return{X,Y,Z,Lx:4+X/5,Ly:5+Y/5,H:3+Z/5,w:W_CORR}}
+function walls(g){
+ const {Lx,Ly,w}=g,W=2*Lx,D=2*Ly,Bp=Ly+w,ow=Math.max(1.2,Lx-1.2),sw=Math.min(2.0,Ly-1.6);
+ const typ=[
+  {a:[0,0],b:[W,0],ext:1,ops:[{t:'win',c:Lx/2,wd:ow,sill:.9,head:2.4},{t:'win',c:1.5*Lx,wd:ow,sill:.9,head:2.4}]},
+  {a:[0,0],b:[0,D],ext:1,ops:[{t:'win',c:Ly/2,wd:sw,sill:.9,head:2.4},{t:'win',c:(Bp+D)/2,wd:1.0,sill:1.7,head:2.3}]},
+  {a:[W,0],b:[W,D],ext:1,ops:[{t:'win',c:Ly/2,wd:sw,sill:.9,head:2.4},{t:'win',c:Ly+w/2,wd:1.0,sill:.9,head:2.4},{t:'win',c:(Bp+D)/2,wd:1.2,sill:1.2,head:2.6}]},
+  {a:[0,D],b:[W,D],ext:1,ops:[{t:'win',c:Lx/2,wd:1.2,sill:1.7,head:2.3},{t:'win',c:1.5*Lx,wd:1.5,sill:1.2,head:2.6}]},
+  {a:[0,Ly],b:[W,Ly],ops:[{t:'door',c:Lx-1.0,wd:.9,sill:0,head:2.1,sw:-1},{t:'door',c:Lx+1.0,wd:.9,sill:0,head:2.1,sw:-1}]},
+  {a:[Lx,0],b:[Lx,Ly],ops:[]},
+  {a:[0,Bp],b:[Lx,Bp],ops:[{t:'door',c:Lx-1.0,wd:.9,sill:0,head:2.1,sw:1}]},
+  {a:[Lx,Bp],b:[Lx,D],ops:[]}];
+ const f1=[
+  {a:[0,0],b:[0,D],ext:1,ops:[{t:'win',c:Ly/2,wd:sw,sill:1.6,head:2.4}]},
+  {a:[W,0],b:[W,D],ext:1,ops:[{t:'door',c:Ly+w/2,wd:1.2,sill:0,head:2.2,sw:-1},{t:'win',c:(Bp+D)/2,wd:1.2,sill:1.2,head:2.6}]},
+  {a:[0,D],b:[W,D],ext:1,ops:[{t:'win',c:Lx/2,wd:1.5,sill:1.6,head:2.4},{t:'win',c:1.5*Lx,wd:1.5,sill:1.2,head:2.6}]}];
+ const par=[{a:[0,0],b:[W,0],ext:1,ops:[]},{a:[0,0],b:[0,D],ext:1,ops:[]},{a:[W,0],b:[W,D],ext:1,ops:[]},{a:[0,D],b:[W,D],ext:1,ops:[]}];
+ return{f1,typ,roof:par};
+}
+function zones(g){
+ const {Lx,Ly,w}=g,W=2*Lx,D=2*Ly,Bp=Ly+w;
+ const f1=[[0,0,Lx,Ly],[Lx,0,W,Ly],[0,Ly,Lx,D],[Lx,Ly,W,D]].map(r=>({r,k:'PS',m:'PS1',span:'x'}));
+ const typ=[{r:[0,0,Lx,Ly],k:'PS',m:'PS2',span:'x'},{r:[Lx,0,W,Ly],k:'PS',m:'PS2',span:'x'},
+  {r:[0,Ly,Lx,Bp],k:'CIP',m:'S1'},{r:[Lx,Ly,W,Bp],k:'CIP',m:'S1'},{r:[0,Bp,Lx,D],k:'CIP',m:'S2'},{r:[Lx,Bp,W,D],k:'OPEN',m:''}];
+ const roof=[{r:[0,0,Lx,Ly],k:'CIP',m:'RS1'},{r:[Lx,0,W,Ly],k:'CIP',m:'RS1'},{r:[0,Ly,Lx,Bp],k:'CIP',m:'RS2'},{r:[Lx,Ly,W,Bp],k:'CIP',m:'RS2'},
+  {r:[0,Bp,Lx,D],k:'CIP',m:'RS3'},{r:[Lx,Bp,W,D],k:'CIP',m:'RS3'}];
+ return{f1,typ,roof};
+}
+function beams(g,fl){
+ const {Lx,Ly,w}=g,W=2*Lx,D=2*Ly,Bp=Ly+w,b=[];
+ [0,Lx,W].forEach(x=>b.push({a:[x,0],b:[x,D],t:'main'}));[0,Ly,D].forEach(y=>b.push({a:[0,y],b:[W,y],t:'main'}));
+ if(fl!=='f1')b.push({a:[0,Bp],b:[W,Bp],t:'sec'});
+ return b;
+}
+/* ---------- SVG drawings ---------- */
+const FONT='font-family="Leelawadee UI,Leelawadee,Noto Sans Thai,Inter,sans-serif"';
+const fx=v=>v.toFixed(2);
+function frame(g){
+ const {Lx,Ly}=g,W=2*Lx,D=2*Ly,s=Math.min(380/W,420/D),ox=92,top=74,oy=top+D*s;
+ return{s,ox,oy,X:x=>ox+x*s,Y:y=>oy-y*s,vw:ox+W*s+120,vh:oy+92};
+}
+function T(x,y,t,o){o=o||{};return `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" font-size="${o.s||13}" fill="${o.c||'#3d404a'}" text-anchor="${o.a||'middle'}" dominant-baseline="central" ${o.w?'font-weight="600"':''} ${FONT}>${t}</text>`}
+function TB(x,y,t,o){o=o||{};const w=t.length*(o.s||13)*.62+10,h=(o.s||13)+8;return `<rect x="${(x-w/2).toFixed(1)}" y="${(y-h/2).toFixed(1)}" width="${w.toFixed(1)}" height="${h}" rx="3" fill="#fff" fill-opacity=".92"/>`+T(x,y,t,o)}
+function L(x1,y1,x2,y2,c,w,d){return `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${c}" stroke-width="${w}"${d?` stroke-dasharray="${d}"`:''} stroke-linecap="butt"/>`}
+function R(x,y,w,h,f,op,st){return `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" fill="${f}" fill-opacity="${op}"${st?` stroke="${st}" stroke-width=".6"`:''}/>`}
+function grid(g,F,sym){
+ const {Lx,Ly,w}=g,W=2*Lx,D=2*Ly,Bp=Ly+w,o=[],xs=[0,Lx,W],ys=[0,Ly,Bp,D],yl=['A','B',"B'",'C'];
+ xs.forEach((x,i)=>{o.push(L(F.X(x),F.Y(D)-20,F.X(x),F.Y(0)+10,'#9aa0ad',.7,'6 4'));o.push(`<circle cx="${F.X(x)}" cy="${F.Y(D)-34}" r="12" fill="#fff" stroke="#3d404a" stroke-width="1"/>`);o.push(T(F.X(x),F.Y(D)-34,i+1,{c:'#14110f',w:1}))});
+ ys.forEach((y,i)=>{o.push(L(F.X(0)-20,F.Y(y),F.X(W)+10,F.Y(y),'#9aa0ad',.7,'6 4'));o.push(`<circle cx="${F.X(0)-34}" cy="${F.Y(y)}" r="12" fill="#fff" stroke="#3d404a" stroke-width="1"/>`);o.push(T(F.X(0)-34,F.Y(y),yl[i],{c:'#14110f',w:1,s:i===2?11:13}))});
+ const dy=F.Y(0)+30;o.push(L(F.X(0),dy,F.X(W),dy,'#3d404a',.8));xs.forEach(x=>o.push(L(F.X(x)-4,dy+4,F.X(x)+4,dy-4,'#3d404a',1.2)));
+ [.5,1.5].forEach(t=>o.push(T(F.X(t*Lx),dy+13,sym?'Lx':fx(Lx))));
+ const dx=F.X(W)+30;o.push(L(dx,F.Y(0),dx,F.Y(D),'#3d404a',.8));ys.forEach(y=>o.push(L(dx-4,F.Y(y)+4,dx+4,F.Y(y)-4,'#3d404a',1.2)));
+ o.push(T(dx+8,F.Y(Ly/2),sym?'Ly':fx(Ly),{a:'start'}));o.push(T(dx+8,F.Y(Ly+w/2),fx(w),{a:'start'}));o.push(T(dx+8,F.Y((Bp+D)/2),sym?'Ly−1.80':fx(Ly-w),{a:'start'}));
+ o.push(T(F.X(Lx),dy+36,'ด้านหน้าอาคาร (กริด A)',{c:'#14110f',w:1}));
+ return o.join('');
+}
+function cols(g,F){const {Lx,Ly}=g,o=[];[0,Lx,2*Lx].forEach(x=>[0,Ly,2*Ly].forEach(y=>o.push(R(F.X(x)-5,F.Y(y)-5,10,10,'#14110f',1))));return o.join('')}
+function wallSVG(wl,F,o){
+ const ax=wl.a[0],ay=wl.a[1],bx=wl.b[0],by=wl.b[1],len=Math.hypot(bx-ax,by-ay),ux=(bx-ax)/len,uy=(by-ay)/len;
+ const P=d=>[F.X(ax+ux*d),F.Y(ay+uy*d)],ops=[...wl.ops].sort((p,q)=>p.c-q.c),th=wl.ext?7:5;let cur=0;
+ const seg=(d0,d1)=>{if(d1-d0<1e-6)return;const p=P(d0),q=P(d1);o.push(L(p[0],p[1],q[0],q[1],'#2b2e36',th))};
+ ops.forEach(op=>{const d0=op.c-op.wd/2,d1=op.c+op.wd/2;seg(cur,d0);const p=P(d0),q=P(d1);
+  if(op.t==='win'){const nx=-uy*th/2*.9,ny=-ux*th/2*.9;o.push(L(p[0]+nx,p[1]-ny,q[0]+nx,q[1]-ny,'#2b2e36',1));o.push(L(p[0]-nx,p[1]+ny,q[0]-nx,q[1]+ny,'#2b2e36',1));o.push(L(p[0],p[1],q[0],q[1],'#4f8fd6',1.2))}
+  else{const r=op.wd*F.s,sgn=op.sw||1,nx=uy*sgn,ny=ux*sgn,hx=p[0]+nx*r,hy=p[1]+ny*r;o.push(L(p[0],p[1],hx,hy,'#2b2e36',1.2));o.push(`<path d="M${hx.toFixed(1)} ${hy.toFixed(1)} A${r.toFixed(1)} ${r.toFixed(1)} 0 0 ${(nx*(q[1]-p[1])-ny*(q[0]-p[0]))>0?1:0} ${q[0].toFixed(1)} ${q[1].toFixed(1)}" fill="none" stroke="#2b2e36" stroke-width=".7" stroke-dasharray="3 2"/>`)}
+  cur=d1});
+ seg(cur,len);
+}
+function stairSVG(g,F,label){
+ const {Lx,Ly,w}=g,Bp=Ly+w,D=2*Ly,o=[],y0=Bp+.15,y1=D-1.25,n=Math.max(5,Math.round((y1-y0)/.26));
+ for(let k=0;k<=n;k++){const y=y0+(y1-y0)*k/n;o.push(L(F.X(Lx+.12),F.Y(y),F.X(2*Lx-.12),F.Y(y),'#8a5a12',.7))}
+ o.push(L(F.X(1.5*Lx),F.Y(y0),F.X(1.5*Lx),F.Y(y1),'#8a5a12',1.6));
+ const ax=F.X(1.75*Lx),ya=F.Y(y0+.25),yb=F.Y(y1-.1);o.push(L(ax,ya,ax,yb+6,'#8a5a12',1.4));o.push(`<path d="M${ax-5} ${yb+9} L${ax+5} ${yb+9} L${ax} ${yb} Z" fill="#8a5a12"/>`);
+ o.push(TB(F.X(1.25*Lx),F.Y((y0+y1)/2),label,{c:'#8a5a12',s:12}));o.push(T(F.X(1.5*Lx),F.Y((y1+D)/2),'ชานพัก',{c:'#8a5a12',s:11}));
+ return o.join('');
+}
+function archPlan(g,fl,sym){
+ const F=frame(g),{Lx,Ly,w}=g,W=2*Lx,D=2*Ly,Bp=Ly+w,o=[],wl=walls(g);
+ const room=(x0,y0,x1,y1,c,op,a,b)=>{o.push(R(F.X(x0),F.Y(y1),(x1-x0)*F.s,(y1-y0)*F.s,c,op));if(a){const cx=F.X((x0+x1)/2),cy=F.Y((y0+y1)/2);o.push(T(cx,b?cy-9:cy,a,{c:'#14110f',s:14,w:1}));if(b)o.push(T(cx,cy+10,b,{s:12}))}};
+ const lv=sym?{f1:'±0.00',typ:'+H และ +2H',roof:'+3H'}:{f1:'±0.00',typ:'+'+fx(g.H)+' และ +'+fx(2*g.H),roof:'+'+fx(3*g.H)};
+ if(fl==='f1'){room(0,0,W,D,'#9aa0ad',.12);room(0,0,W,Ly,'#fff',0,'ที่จอดรถ / พื้นที่อเนกประสงค์','ด้านหน้าเปิดโล่ง');room(0,Ly,Lx,D,'#fff',0,'พื้นที่โล่ง');room(Lx,Bp,W,D,'#e8a33a',.18);o.push(stairSVG(g,F,'ขึ้น'))}
+ else if(fl==='typ'){room(0,0,Lx,Ly,'#7f77dd',.16,'ห้องทำงาน 1',sym?'Lx × Ly':fx(Lx)+' × '+fx(Ly));room(Lx,0,W,Ly,'#7f77dd',.16,'ห้องทำงาน 2',sym?'Lx × Ly':fx(Lx)+' × '+fx(Ly));room(0,Ly,W,Bp,'#9aa0ad',.18,'ทางเดิน');room(0,Bp,Lx,D,'#1d9e75',.18,'ห้องน้ำ',sym?'Lx × (Ly−1.80)':fx(Lx)+' × '+fx(Ly-w));room(Lx,Bp,W,D,'#e8a33a',.18);o.push(stairSVG(g,F,'ขึ้น/ลง'))}
+ else{room(0,0,W,D,'#378add',.12);room(0,0,W,Ly,'#fff',0,'พื้นดาดฟ้า คสล.',sym?'2Lx × 2Ly':fx(W)+' × '+fx(D));}
+ o.push(grid(g,F,sym));
+ (fl==='f1'?wl.f1:fl==='typ'?wl.typ:wl.roof).forEach(x=>wallSVG(x,F,o));
+ if(fl==='roof')o.push(T(F.X(Lx),F.Y(0)-14,'ผนังกันตก (parapet) สูง 1.00 m โดยรอบ',{s:12}));
+ o.push(cols(g,F));
+ o.push(T(14,22,'ระดับพื้น '+lv[fl],{a:'start',c:'#14110f',w:1,s:14}));
+ return `<svg viewBox="0 0 ${F.vw.toFixed(0)} ${F.vh.toFixed(0)}" role="img" aria-label="ผังสถาปัตยกรรม">${o.join('')}</svg>`;
+}
+function structPlan(g,fl,sym){
+ const F=frame(g),{Lx,Ly,w}=g,o=[],wl=walls(g),zs=zones(g)[fl];
+ const pal={PS:'#7f77dd',CIP:'#1d9e75'};
+ zs.forEach(z=>{const [x0,y0,x1,y1]=z.r,px=F.X(x0),py=F.Y(y1),pw=(x1-x0)*F.s,ph=(y1-y0)*F.s;
+  if(z.k==='OPEN'){o.push(R(px,py,pw,ph,'#fff',1));o.push(L(px+4,py+4,px+pw-4,py+ph-4,'#8a5a12',1));o.push(L(px+pw-4,py+4,px+4,py+ph-4,'#8a5a12',1));o.push(TB(px+pw/2,py+ph/2,'ช่องบันได',{c:'#8a5a12',s:13,w:1}));return}
+  o.push(R(px,py,pw,ph,pal[z.k],.16));
+  if(z.k==='PS'){for(let y=y0+.6;y<y1-.1;y+=.6)o.push(L(px+3,F.Y(y),px+pw-3,F.Y(y),'#7f77dd',.5));
+   const cy=py+ph/2+16;o.push(L(px+10,cy,px+pw-10,cy,'#3c3489',1.3));o.push(`<path d="M${px+10} ${cy} l8 -4 v8 Z M${px+pw-10} ${cy} l-8 -4 v8 Z" fill="#3c3489"/>`)}
+  o.push(T(px+pw/2,py+ph/2-(z.k==='PS'?8:0),z.m,{c:'#14110f',s:15,w:1}));
+ });
+ o.push(grid(g,F,sym));
+ (fl==='f1'?wl.f1:fl==='typ'?wl.typ:wl.roof).forEach(x=>{const p=[F.X(x.a[0]),F.Y(x.a[1])],q=[F.X(x.b[0]),F.Y(x.b[1])];o.push(L(p[0],p[1],q[0],q[1],'#9aa0ad',11))});
+ beams(g,fl).forEach(b=>{const p=[F.X(b.a[0]),F.Y(b.a[1])],q=[F.X(b.b[0]),F.Y(b.b[1])];o.push(L(p[0],p[1],q[0],q[1],b.t==='sec'?'#e07b39':'#1d2bd8',b.t==='sec'?3:3.4,b.t==='sec'?'9 4':''))});
+ o.push(cols(g,F));
+ const lv=sym?{f1:'±0.00',typ:'+H, +2H',roof:'+3H'}:{f1:'±0.00',typ:'+'+fx(g.H)+', +'+fx(2*g.H),roof:'+'+fx(3*g.H)};
+ o.push(T(14,22,'ระดับ '+lv[fl],{a:'start',c:'#14110f',w:1,s:14}));
+ return `<svg viewBox="0 0 ${F.vw.toFixed(0)} ${F.vh.toFixed(0)}" role="img" aria-label="ผังโครงสร้าง">${o.join('')}</svg>`;
+}
+function elevA(g,sym){
+ const {Lx,H}=g,W=2*Lx,top=3*H+1.0+1.0,s=Math.min(420/W,330/top),ox=70,oy=40+top*s,X=x=>ox+x*s,Y=y=>oy-y*s,o=[],wl=walls(g).typ[0];
+ o.push(R(X(-.6),Y(0),(W+1.2)*s,8,'#c9c6be',1));
+ for(let f=1;f<=2;f++){const yb=f*H;wl.ops.forEach(op=>{const x0=op.c-op.wd/2;o.push(R(X(x0),Y(yb+op.head),op.wd*s,(op.head-op.sill)*s,'#4f8fd6',.35,'#2b2e36'));o.push(L(X(op.c),Y(yb+op.head),X(op.c),Y(yb+op.sill),'#2b2e36',.8))})}
+ for(let f=1;f<=2;f++){o.push(R(X(0),Y(f*H+H-.5),W*s,(H-.5-2.4)*s,'#ecebe6',1,'#9aa0ad'));o.push(R(X(0),Y(f*H+.9),W*s,.9*s,'#ecebe6',1,'#9aa0ad'))}
+ for(let f=1;f<=3;f++)o.push(R(X(-.15),Y(f*H+.12),(W+.3)*s,.62*s,'#c9c6be',1,'#6b6f7a'));
+ o.push(R(X(-.15),Y(3*H+1.0),(W+.3)*s,(1.0-.12)*s,'#ecebe6',1,'#9aa0ad'));
+ const sw=W*.72;o.push(R(X(W/2-sw/2),Y(3*H+1.9),sw*s,.85*s,'#1d2bd8',1));o.push(T(X(W/2),Y(3*H+1.475),'RC DESIGN PROJECT',{c:'#fff',s:Math.max(11,Math.min(18,sw*s/12)),w:1}));
+ [0,Lx,W].forEach(x=>o.push(R(X(x)-.15*s,Y(3*H),.3*s,3*H*s,'#bdbdb8',1,'#6b6f7a')));
+ for(let k=0;k<=3;k++){const y=k*H;o.push(L(X(W)+10,Y(y),X(W)+34,Y(y),'#3d404a',.8));o.push(`<path d="M${X(W)+16} ${Y(y)} l6 -6 h6 Z" fill="#3d404a"/>`);o.push(T(X(W)+38,Y(y)-8,k===0?'±0.00':(sym?['','+H','+2H','+3H'][k]:'+'+fx(k*H)),{a:'start',s:12}))}
+ [0,Lx,W].forEach((x,i)=>{o.push(`<circle cx="${X(x)}" cy="${Y(0)+30}" r="12" fill="#fff" stroke="#3d404a"/>`);o.push(T(X(x),Y(0)+30,i+1,{c:'#14110f',w:1}))});
+ [.5,1.5].forEach(t=>o.push(T(X(t*Lx),Y(H*.45),'ที่จอดรถ',{s:12})));
+ return `<svg viewBox="0 0 ${(X(W)+110).toFixed(0)} ${(Y(0)+56).toFixed(0)}" role="img" aria-label="รูปด้านหน้า">${o.join('')}</svg>`;
+}
+function legendSVG(){
+ const o=[],row=(y,draw,t)=>{o.push(draw);o.push(T(96,y,t,{a:'start',s:14,c:'#14110f'}))};
+ row(30,R(20,22,12,12,'#14110f',1),'เสา (9 ต้น ที่จุดตัดกริด)');
+ row(66,L(14,66,80,66,'#1d2bd8',3.4),'คานหลัก (แนวกริดเสา)');
+ row(102,L(14,102,80,102,'#e07b39',3,'9 4'),"คานซอย แนวกริด B' (ฝากบนคาน 1, 2, 3)");
+ row(138,L(14,138,80,138,'#9aa0ad',11),'ผนังที่วางบนคาน');
+ row(174,R(14,162,66,24,'#7f77dd',.2),'แผ่นพื้นสำเร็จรูป ลูกศร = ทิศทางวางพาด');
+ o.push(L(22,180,72,180,'#3c3489',1.3));
+ row(210,R(14,198,66,24,'#1d9e75',.2),'พื้น คสล. หล่อในที่');
+ row(246,L(16,236,78,256,'#8a5a12',1)+L(78,236,16,256,'#8a5a12',1),'ช่องบันได (ไม่มีพื้น)');
+ const z=[['PS1','แผ่นพื้นสำเร็จรูป ชั้น 1 วางบนคานคอดิน'],['PS2','แผ่นพื้นสำเร็จรูป ห้องทำงาน ชั้น 2–3'],['S1','พื้นหล่อในที่ ทางเดิน ชั้น 2–3'],['S2','พื้นหล่อในที่ ห้องน้ำ ชั้น 2–3 (กันซึม)'],['RS1–RS3','พื้นดาดฟ้าหล่อในที่']];
+ z.forEach((r,i)=>{o.push(T(20,296+i*28,r[0],{a:'start',s:14,c:'#14110f',w:1}));o.push(T(96,296+i*28,r[1],{a:'start',s:14,c:'#14110f'}))});
+ return `<svg viewBox="0 0 470 ${296+z.length*28}" role="img" aria-label="สัญลักษณ์">${o.join('')}</svg>`;
+}
+function zoneRows(g){
+ const {Lx,Ly,w}=g,d=fx;return[
+ ['PS1','1','ทุกโซน','แผ่นพื้นสำเร็จรูป วางพาดแนว X',d(Lx)+' (ช่วงพาด)','ที่จอดรถ / อเนกประสงค์'],
+ ['PS2','2, 3','A–B / 1–2, 2–3','แผ่นพื้นสำเร็จรูป วางพาดแนว X',d(Lx)+' (ช่วงพาด)','ห้องทำงาน'],
+ ['S1','2, 3',"B–B' / 1–2, 2–3",'หล่อในที่',d(Lx)+' × '+d(w),'ทางเดิน'],
+ ['S2','2, 3',"B'–C / 1–2",'หล่อในที่ (กันซึม)',d(Lx)+' × '+d(Ly-w),'ห้องน้ำ'],
+ ['—','2, 3',"B'–C / 2–3",'ช่องบันได','—','บันได'],
+ ['RS1','ดาดฟ้า','A–B / 1–2, 2–3','หล่อในที่',d(Lx)+' × '+d(Ly),'ดาดฟ้า'],
+ ['RS2','ดาดฟ้า',"B–B' / 1–2, 2–3",'หล่อในที่',d(Lx)+' × '+d(w),'ดาดฟ้า'],
+ ['RS3','ดาดฟ้า',"B'–C / 1–2, 2–3",'หล่อในที่',d(Lx)+' × '+d(Ly-w),'ดาดฟ้า (ปิดทับช่องบันได)']];
+}
+window.RC={geo,walls,zones,beams,archPlan,structPlan,elevA,legendSVG,zoneRows};
+</script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+{
+/* ---------- 3D model ---------- */
+let rnd,scn,cam,ctl,root,mode='real',G=null;
+const $=i=>document.getElementById(i);
+function M(c,o){return new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.85,metalness:0},o||{}))}
+const MAT={};
+function mats(){Object.assign(MAT,{wall:M(0xe9e6df),band:M(0xa9a59b),col:M(0xb3b0a8),slab:M(0xc9c5bd),glass:M(0x86a9c9,{roughness:.15,metalness:.3,transparent:true,opacity:.72}),frame:M(0x3a3d42,{roughness:.5}),door:M(0x5b6f84,{roughness:.3,metalness:.2,transparent:true,opacity:.85}),
+ ground:M(0xcfd3c9),pave:M(0xb9b8b3),grass:M(0x9dbb7c),beam:M(0x1d2bd8,{roughness:.6}),sec:M(0xe07b39,{roughness:.6}),colS:M(0x55585f),ps:M(0x7f77dd,{transparent:true,opacity:.55}),cip:M(0x1d9e75,{transparent:true,opacity:.55}),
+ stair:M(0xb7b3aa),trunk:M(0x6b4f35),leaf:M(0x5f8a4a),car1:M(0xeeeeee,{roughness:.4,metalness:.3}),car2:M(0x9b2335,{roughness:.4,metalness:.3}),tyre:M(0x222222)})}
+function box(w,h,d,m,x,y,z,p){const k=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);k.position.set(x,y,z);k.castShadow=true;k.receiveShadow=true;(p||root).add(k);return k}
+const P=(x,y)=>[x,-y];
+function seg2(a,b,y0,y1,th,m,p){const [ax,az]=P(a[0],a[1]),[bx,bz]=P(b[0],b[1]),len=Math.hypot(bx-ax,bz-az);if(len<1e-4||y1-y0<1e-4)return;const k=box(len,y1-y0,th,m,(ax+bx)/2,(y0+y1)/2,(az+bz)/2,p);k.rotation.y=-Math.atan2(bz-az,bx-ax)}
+function wall3(wl,yb,h,p){
+ const ax=wl.a[0],ay=wl.a[1],len=Math.hypot(wl.b[0]-ax,wl.b[1]-ay),ux=(wl.b[0]-ax)/len,uy=(wl.b[1]-ay)/len,at=d=>[ax+ux*d,ay+uy*d],th=wl.ext?.18:.12;
+ let cur=0;[...wl.ops].sort((a,b)=>a.c-b.c).forEach(op=>{const d0=op.c-op.wd/2,d1=op.c+op.wd/2;seg2(at(cur),at(d0),yb,yb+h,th,MAT.wall,p);
+  if(op.sill>0)seg2(at(d0),at(d1),yb,yb+op.sill,th,MAT.wall,p);seg2(at(d0),at(d1),yb+op.head,yb+h,th,MAT.wall,p);
+  seg2(at(d0),at(d1),yb+op.sill,yb+op.head,.04,op.t==='door'?MAT.door:MAT.glass,p);
+  seg2(at(d0),at(d0+.05),yb+op.sill,yb+op.head,th+.02,MAT.frame,p);seg2(at(d1-.05),at(d1),yb+op.sill,yb+op.head,th+.02,MAT.frame,p);
+  if(op.t==='win'){const n=Math.max(1,Math.round(op.wd/1.2));for(let i=1;i<n;i++){const d=d0+op.wd*i/n;seg2(at(d-.025),at(d+.025),yb+op.sill,yb+op.head,th+.02,MAT.frame,p)}seg2(at(d0),at(d1),yb+op.sill-.05,yb+op.sill,th+.06,MAT.frame,p)}
+  cur=d1});
+ seg2(at(cur),at(len),yb,yb+h,th,MAT.wall,p);
+}
+function car(x,z,m){const g=new THREE.Group();box(1.75,.62,4.2,m,0,.55,0,g);box(1.55,.5,2.1,MAT.glass,0,1.1,-.2,g);[[-.8,1.35],[.8,1.35],[-.8,-1.35],[.8,-1.35]].forEach(([a,b])=>{const t=new THREE.Mesh(new THREE.CylinderGeometry(.33,.33,.24,18),MAT.tyre);t.rotation.z=Math.PI/2;t.position.set(a,.33,b);g.add(t)});g.position.set(x,0,z);root.add(g)}
+function tree(x,z,s){const t=new THREE.Mesh(new THREE.CylinderGeometry(.12*s,.16*s,2*s,8),MAT.trunk);t.position.set(x,s,z);t.castShadow=true;root.add(t);const l=new THREE.Mesh(new THREE.IcosahedronGeometry(1.3*s,1),MAT.leaf);l.position.set(x,2.4*s,z);l.castShadow=true;root.add(l)}
+function signTex(){const c=document.createElement('canvas');c.width=2048;c.height=256;const x=c.getContext('2d');x.fillStyle='#1d2bd8';x.fillRect(0,0,2048,256);x.fillStyle='#fff';x.font='600 150px Inter, Arial, sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('RC DESIGN PROJECT',1024,136);const t=new THREE.CanvasTexture(c);t.anisotropy=8;return t}
+function build(g){
+ if(root)scn.remove(root);root=new THREE.Group();scn.add(root);
+ const {Lx,Ly,H}=g,W=2*Lx,D=2*Ly,real=mode==='real',wl=walls(g),zs=zones(g),cs=.3,bw=.25,bd=.5,st=.12;
+ box(300,.02,300,MAT.ground,W/2,-.06,-D/2);
+ if(real){box(W+6,.04,D+6,MAT.pave,W/2,-.02,-D/2);box(W+6,.05,6,MAT.grass,W/2,-.03,3+3.2)}
+ [0,Lx,W].forEach(x=>[0,Ly,D].forEach(y=>{const [px,pz]=P(x,y);box(cs,3*H+(real?0:0),cs,real?MAT.col:MAT.colS,px,1.5*H,pz)}));
+ for(let f=0;f<=3;f++){const yl=f*H,key=f===0?'f1':f===3?'roof':'typ';
+  beams(g,key).forEach(b=>seg2(b.a,b.b,yl-bd,yl,bw,real?MAT.band:(b.t==='sec'?MAT.sec:MAT.beam)));
+  zs[key].forEach(z=>{if(z.k==='OPEN')return;const [x0,y0,x1,y1]=z.r,[ax,az]=P(x0,y0),[bx,bz]=P(x1,y1);box(x1-x0-(real?0:.06),st,y1-y0-(real?0:.06),real?MAT.slab:(z.k==='PS'?MAT.ps:MAT.cip),(ax+bx)/2,yl-st/2+.001,(az+bz)/2)});}
+ const ysT=Ly+g.w+.15,ysB=D-1.25,stepN=10;
+ for(let f=0;f<2;f++){for(let i=0;i<stepN;i++){const t=i/stepN,yb=f*H;box(Lx/2-.2,H/2/stepN,(ysB-ysT)/stepN,MAT.stair,1.75*Lx,yb+t*H/2+H/4/stepN,-(ysT+(ysB-ysT)*t));box(Lx/2-.2,H/2/stepN,(ysB-ysT)/stepN,MAT.stair,1.25*Lx,yb+H/2+t*H/2+H/4/stepN,-(ysB-(ysB-ysT)*t))}box(Lx-.3,.15,D-ysB,MAT.stair,1.5*Lx,f*H+H/2,-(ysB+D)/2)}
+ if(real){
+  wl.f1.forEach(w=>wall3(w,0,H-bd+.01));
+  for(let f=1;f<=2;f++)wl.typ.forEach(w=>wall3(w,f*H,H-bd+.01));
+  wl.roof.forEach(w=>seg2(w.a,w.b,3*H,3*H+1.0,.18,MAT.wall));
+  for(let f=1;f<=3;f++){seg2([-.12,-.12],[W+.12,-.12],f*H-bd-.02,f*H+.06,.06,MAT.band)}
+  const sw=W*.72,sg=new THREE.Mesh(new THREE.BoxGeometry(sw,.85,.08),[MAT.frame,MAT.frame,MAT.frame,MAT.frame,new THREE.MeshStandardMaterial({map:signTex(),roughness:.5}),MAT.frame]);sg.position.set(W/2,3*H+1.45,.12);sg.castShadow=true;root.add(sg);
+  [W/2-sw/3,W/2+sw/3].forEach(x=>box(.08,.9,.08,MAT.frame,x,3*H+.95,.05));
+  car(Lx*.5,-Ly*.55,MAT.car1);car(Lx*1.5,-Ly*.5,MAT.car2);
+  tree(-2.6,-1.5,1);tree(-2.8,-D+2,1.15);tree(W+2.8,-D*.7,1.05);tree(-3.2,2.6,.9);
+ }
+ ctl.target.set(W/2,1.4*H,-D/2);ctl.update();
+}
+function init(){
+ const el=$('v3');rnd=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});rnd.setPixelRatio(Math.min(2,devicePixelRatio));rnd.shadowMap.enabled=true;rnd.shadowMap.type=THREE.PCFSoftShadowMap;
+el.appendChild(rnd.domElement);$('v3msg').remove();
+ scn=new THREE.Scene();const c=document.createElement('canvas');c.width=4;c.height=256;const x=c.getContext('2d'),gr=x.createLinearGradient(0,0,0,256);gr.addColorStop(0,'#b9d3ea');gr.addColorStop(1,'#eef3f6');x.fillStyle=gr;x.fillRect(0,0,4,256);const bg=new THREE.CanvasTexture(c);scn.background=bg;
+ scn.fog=new THREE.Fog(0xe6edf2,45,95);
+ cam=new THREE.PerspectiveCamera(38,1,.1,300);
+ scn.add(new THREE.HemisphereLight(0xffffff,0x8a8a80,.62));const s=new THREE.DirectionalLight(0xfff6ea,.78);s.position.set(18,30,22);s.castShadow=true;s.shadow.mapSize.set(2048,2048);const sc=s.shadow.camera;sc.left=-25;sc.right=25;sc.top=25;sc.bottom=-25;sc.far=90;s.shadow.bias=-.0005;scn.add(s);scn.add(s.target);s.target.position.set(5,0,-6);
+ ctl=new THREE.OrbitControls(cam,rnd.domElement);ctl.enableDamping=true;ctl.maxPolarAngle=Math.PI*.49;ctl.minDistance=6;ctl.maxDistance=70;
+ mats();new ResizeObserver(size).observe(el);size();
+ (function loop(){requestAnimationFrame(loop);ctl.update();rnd.render(scn,cam)})();
+}
+function size(){const el=$('v3'),w=el.clientWidth,h=el.clientHeight;rnd.setSize(w,h,false);rnd.domElement.style.width='100%';rnd.domElement.style.height='100%';cam.aspect=w/h;cam.updateProjectionMatrix()}
+function view(g){const W=2*g.Lx,D=2*g.Ly,Ht=3*g.H,t=new THREE.Vector3(W/2,Ht*.42,-D/2),d=new THREE.Vector3(.85,.42,1).normalize(),k=2.0*Math.max(W,D,Ht)+8;cam.position.copy(t).addScaledVector(d,k/Math.min(1,cam.aspect*.75));ctl.target.copy(t);ctl.update()}
+window.RC3={init,set:(g,keepView)=>{G=g;build(g);if(!keepView)view(g)},mode:m=>{mode=m;if(G)build(G)},shot:()=>rnd.domElement.toDataURL('image/png'),cam:()=>cam,ctl:()=>ctl,size};
+}
+</script>
+<script>
+{
+const $=i=>document.getElementById(i);let ok3=false;
+try{RC3.init();ok3=true}catch(e){const m=document.getElementById('v3msg');if(m)m.textContent='เบราว์เซอร์นี้แสดงรูปสามมิติไม่ได้ ใช้ Google Chrome รุ่นล่าสุด'}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function render(v){
+ const g=RC.geo(+v[0],+v[1],+v[2]),f=x=>x.toFixed(2);
+ $('oLx').textContent=f(g.Lx)+' m';$('oLy').textContent=f(g.Ly)+' m';$('oH').textContent=f(g.H)+' m';
+ $('oT').textContent=f(2*g.Lx)+' × '+f(2*g.Ly)+' × '+f(3*g.H)+' m';
+ $('a1').innerHTML=RC.archPlan(g,'f1');$('a2').innerHTML=RC.archPlan(g,'typ');$('a3').innerHTML=RC.archPlan(g,'roof');$('a4').innerHTML=RC.elevA(g);
+ $('s1').innerHTML=RC.structPlan(g,'f1');$('s2').innerHTML=RC.structPlan(g,'typ');$('s3').innerHTML=RC.structPlan(g,'roof');$('lg').innerHTML=RC.legendSVG();
+ $('zt').tBodies[0].innerHTML=RC.zoneRows(g).map(r=>'<tr>'+r.map(c=>'<td>'+esc(c)+'</td>').join('')+'</tr>').join('');
+ if(ok3)RC3.set(g);
+ try{localStorage.setItem('rcp-xyz',v)}catch(e){}
+}
+function submit(e){e&&e.preventDefault();const v=$('xyz').value.trim();if(!/^\d{3}$/.test(v)){$('err').textContent='กรอกตัวเลข 3 หลัก เช่น 073';$('xyz').focus();return}$('err').textContent='';render(v)}
+$('f').addEventListener('submit',submit);$('xyz').addEventListener('input',()=>{$('err').textContent=''});
+$('mReal').addEventListener('click',()=>{$('mReal').classList.add('on');$('mStr').classList.remove('on');ok3&&RC3.mode('real')});
+$('mStr').addEventListener('click',()=>{$('mStr').classList.add('on');$('mReal').classList.remove('on');ok3&&RC3.mode('str')});
+let saved=null;try{saved=localStorage.getItem('rcp-xyz')}catch(e){}
+if(saved&&/^\d{3}$/.test(saved))$('xyz').value=saved;
+submit();
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
